@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}" }
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck: { test: [CMD, pg_isready, -U, postgres], interval: 3s, retries: 20 }
+  app:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://postgres:${DB_PASSWORD}@db:5432/postgres" }
+    depends_on: { db: { condition: service_healthy } }
+volumes: { data: {} }
