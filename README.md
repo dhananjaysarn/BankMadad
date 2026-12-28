@@ -46,3 +46,7 @@ This is a front-end demonstration, not a production banking service. It has no l
 
 ## Safety
 Never collect Aadhaar/PAN, account/card numbers, OTP, PIN, CVV, passwords or complete identity documents. Do not implement money movement or account-unlocking actions. For suspected cyber fraud in India, contact the bank immediately, call 1930 and report at https://cybercrime.gov.in/.
+
+## Live
+- https://banksaathi-urqk.onrender.com (full app)
+- Vercel forwards to the Render app.
