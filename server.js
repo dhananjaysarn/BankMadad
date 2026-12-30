@@ -53,7 +53,7 @@ function limited(ip, now = Date.now()) {
 const HEADERS = {
   'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
   'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
-  'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'strict-transport-security': 'max-age=31536000',
+  'permissions-policy': 'camera=(), microphone=(self), geolocation=()', 'strict-transport-security': 'max-age=31536000',
   'cache-control': 'no-store'
 };
 async function lookup(bank, task) {
@@ -75,11 +75,12 @@ const server = http.createServer(async (req, res) => {
   // TRUST_PROXY=1 only behind a host that appends the real client IP
   const ip = (process.env.TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
   if (u.pathname.startsWith('/api/') && limited(ip)) return send(res, 429, 'application/json', '{}');
-  if (['/api/ask', '/api/translate'].includes(u.pathname) || u.pathname.startsWith('/api/user/') || u.pathname.startsWith('/api/admin/')) return await rag.handle(req, res, u.pathname, ip, send, safeFetch);
+  if (['/api/ask', '/api/translate'].includes(u.pathname) || u.pathname.startsWith('/api/admin/')) return await rag.handle(req, res, u.pathname, ip, send, safeFetch);
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
   if (u.pathname === '/extra.js') return send(res, 200, 'text/javascript', fs.readFileSync(path.join(__dirname, 'extra.js')));
   if (u.pathname === '/admin') return send(res, 200, 'text/html', fs.readFileSync(path.join(__dirname, 'admin.html')));
   if (u.pathname === '/api/news') return send(res, 200, 'application/json', JSON.stringify(await require('./news').news(safeFetch, rag.allowed)));
+  if (u.pathname === '/api/feedback') { console.log('feedback', u.searchParams.get('v') === 'Yes' ? 'yes' : 'no'); return send(res, 204, 'text/plain', ''); }
   if (u.pathname === '/api/options') return send(res, 200, 'application/json', JSON.stringify({ banks: Object.keys(BANKS), tasks: Object.keys(TASKS) }));
   if (u.pathname === '/api/help') {
     const b = u.searchParams.get('bank'), t = u.searchParams.get('task');

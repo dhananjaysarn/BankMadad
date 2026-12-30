@@ -7,7 +7,7 @@ Full app: copy `.env.example` to `.env`, fill it, then `docker compose up --buil
 Without the AI and database: `node server.js`.
 Test: `npm test`.
 
-Also: user accounts, comparison, checklist, complaint draft, daily source refresh. Hindi and Marathi for the rest of the page are machine translated and need the API key.
+Also: comparison, checklist, complaint draft, daily source refresh. Hindi and Marathi for the rest of the page are machine translated and need the API key.
 
 Live panel: RBI and SEBI official RSS headlines, refreshed every 15 minutes (needs the server).
 

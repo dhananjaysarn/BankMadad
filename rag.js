@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const HOSTS = ['bank.in', 'rbi.org.in', 'npci.org.in', 'dicgc.org.in', 'sebi.gov.in', 'amfiindia.com', 'cybercrime.gov.in'];
 const allowed = u => u.protocol === 'https:' && HOSTS.some(h => u.hostname === h || u.hostname.endsWith('.' + h));
-const SECRET = crypto.randomBytes(32), STALE = 30 * 864e5;
+const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32), STALE = 30 * 864e5;
 const sign = v => crypto.createHmac('sha256', SECRET).update(v).digest('hex');
 const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sign(a)), Buffer.from(sign(b)));
 const token = () => { const e = String(Date.now() + 36e5); return e + '.' + sign(e); };
@@ -102,7 +102,7 @@ async function handle(req, res, path, ip, send, safeFetch) {
       if (sensitive(q)) return out(400, { status: 'sensitive' });
       return out(200, await ask(q, [0, 1, 2].includes(b.lang) ? b.lang : 0));
     }
-    if (path === '/api/translate' || path.startsWith('/api/user/')) return out(...await require('./more').api(path, b, req, ip, db, llm));
+    if (path === '/api/translate') return out(...await require('./more').api(path, b, req, ip, db, llm));
     if (!db || (process.env.ADMIN_PASSWORD || '').length < 12) return out(503, { error: 'Admin needs DATABASE_URL and ADMIN_PASSWORD (12+ characters)' });
     if (path === '/api/admin/login' && req.method === 'POST') {
       let f = fails.get(ip); if (!f || Date.now() - f.at > 9e5) fails.set(ip, f = { n: 0, at: Date.now() });

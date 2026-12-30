@@ -6,7 +6,8 @@ function parse(xml, source, allowed) {
   return [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].slice(0, 10).map(([it]) => {
     const tag = n => clean(it.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`, 'i'))?.[1]);
     let url; try { url = new URL(tag('link').replace(/^http:/, 'https:')); } catch { return null; }
-    return allowed(url) && tag('title') ? { source, title: tag('title').slice(0, 200), url: url.href, date: tag('pubDate') } : null;
+    if (source === 'SEBI' && !/^\/(legal|media)/.test(url.pathname)) return null;
+    return allowed(url) && tag('title') ? { source, title: tag('title').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, '**********').slice(0, 200), url: url.href, date: tag('pubDate') } : null;
   }).filter(Boolean);
 }
 async function news(safeFetch, allowed) {

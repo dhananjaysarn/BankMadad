@@ -19,16 +19,7 @@ const ip = panel('Write my complaint', 'letter'), is = select(ip, 'Problem', I),
 lb.onclick = () => { ta.value = `To: The Branch Manager\nSubject: ${is.value}\n\nI am reporting this problem with my account: ${is.value}.\nDate of the problem: ____\nAmount: ____\nPlease give me a complaint number, the reason in writing and the date by which it will be solved.\n\nName: ____\nDate: ____`; };
 add('p', ip, 'Do not write OTP, PIN or full card numbers. If there is no reply in 30 days, check cms.rbi.org.in.');
 
-const up = panel('Your account', 'account'); const field = (t, type) => { const l = add('label', up, t); l.className = 'field'; const i = add('input', l); i.type = type; return i; };
-const em = field('Email', 'email'), pw = field('Password (10 or more characters)', 'password'), bar = add('div', up), msg = add('p', up); msg.setAttribute('role', 'status'); let ut = '';
-const post = async (u, b) => (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + ut }, body: JSON.stringify(b) })).json();
-[['Sign up', 'signup'], ['Sign in', 'login'], ['Sign out', 'out'], ['Delete my account', 'delete']].forEach(([t, a]) => { const b = add('button', bar, t); b.className = 'chip'; b.onclick = async () => {
-  try {
-    if (a === 'out') { ut = ''; msg.textContent = 'Signed out.'; return; }
-    const d = await post('/api/user/' + a, { email: em.value, password: pw.value }); pw.value = '';
-    if (d.token) { ut = d.token; msg.textContent = 'Signed in.'; } else if (d.ok) { ut = ''; msg.textContent = 'Account deleted.'; } else msg.textContent = d.error;
-  } catch { msg.textContent = 'Server not reachable.'; }
-}; });
+const post = async (u, b) => (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })).json();
 
 // translate the rest of the page (needs the API key); originals are kept for switching back
 const orig = new WeakMap(); let timer;
@@ -67,3 +58,27 @@ async function loadNews() {
   catch { if (!feeds.length) nList.textContent = 'News is unavailable right now.'; }
 }
 loadNews(); setInterval(loadNews, 9e5);
+
+// four simple choices instead of one long page
+const GROUPS = { 'Get help': ['helper', 'ai', 'bankBox', 'docs2', 'letter', 'compare'], 'Check a scam': ['scam'], 'Open an account': ['bankBox', 'docs2'], 'News': ['news'] };
+const home = document.getElementById('home'), tabs = document.createElement('div'); tabs.className = 'tabs'; home.prepend(tabs);
+function openGroup(name) {
+  [...home.children].forEach(e => { if (e !== tabs) e.style.display = GROUPS[name].includes(e.id) ? '' : 'none'; });
+  [...tabs.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.g === name));
+  if (name === 'Open an account') { document.getElementById('tk').value = name; ds.value = 'Open an account'; docs(); }
+}
+Object.keys(GROUPS).forEach(n => { const b = add('button', tabs, n); b.className = 'btn outline'; b.dataset.g = n; b.onclick = () => openGroup(n); });
+openGroup('Get help');
+
+const tools = document.createElement('div'); tools.className = 'tabs'; home.prepend(tools);
+const big = add('button', tools, 'Bigger text'); big.className = 'chip';
+big.onclick = () => { const on = big.getAttribute('aria-pressed') !== 'true'; big.setAttribute('aria-pressed', on); document.body.style.zoom = on ? '1.25' : ''; };
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Speech) { const mic = add('button', tools, '🎤 Speak your problem'); mic.className = 'chip';
+  mic.onclick = () => { openGroup('Get help'); const r = new Speech(); r.lang = ['en-IN', 'hi-IN', 'mr-IN'][L]; r.onresult = e => { document.getElementById('hQ').value = e.results[0][0].transcript; find(); }; r.start(); }; }
+const fb = add('div', home); fb.className = 'tabs'; add('span', fb, 'Was this helpful?');
+['Yes', 'No'].forEach(v => { const b = add('button', fb, v); b.className = 'chip'; b.onclick = () => { fetch('/api/feedback?v=' + v).catch(() => {}); fb.textContent = 'Thank you.'; }; });
+add('style', document.head, '.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tabs button{min-height:44px}.tabs button[aria-pressed=true]{outline:3px solid currentColor}');
+// keep the feedback row visible on every tab
+const openBase = openGroup; openGroup = n => { openBase(n); fb.style.display = tools.style.display = ''; }; openGroup('Get help');
+[...tabs.children].forEach(b => b.onclick = () => openGroup(b.dataset.g));
