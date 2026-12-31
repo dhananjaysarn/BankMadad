@@ -12,3 +12,4 @@ body{background:linear-gradient(-45deg,#eef2ff,#ecfeff,#fdf4ff,#f0fdf4)!importan
 .tip{border-left:6px solid #fbbf24}
 nav{flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){body{animation:none}#sky{display:none}.card2{transition:none}}
+.stars{display:flex;gap:4px}.stars button{font-size:30px;min-width:44px;min-height:44px;background:none;border:0;color:#cbd5e1;cursor:pointer}.stars button.on{color:#f59e0b}

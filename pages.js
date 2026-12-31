@@ -4,7 +4,9 @@ const P = {
   faq: ['Questions and answers', [['Is BankMadad a bank?', 'No. It gives general guidance and links to official websites.'], ['Is it free?', 'Yes.'], ['My money is gone. What first?', 'Call 1930, then your bank, and report at cybercrime.gov.in.'], ['My payment failed but money was cut.', 'Check the status and complain in the same payment app. Do not pay again at once.'], ['My account is frozen.', 'Ask your branch for the reason in writing.'], ['Can you see my account?', 'No. We cannot see or change any bank account.']]],
   about: ['About us', [['Our aim', 'Banking help in simple words, so anyone can find the next step.'], ['How we work', 'We point to official sources. Please confirm rates and rules with your bank.']]],
   terms: ['Terms and conditions', [['Draft', 'This text has not yet been reviewed by a lawyer.'], ['Use', 'Information is general and not financial or legal advice.'], ['Your care', 'Check details on official websites before you act. Do not misuse the site.'], ['Reviews', 'Reviews are checked before they appear. Abusive or private content is not published.']]],
-  privacy: ['Privacy and legal', [['Do not enter', 'Account, card, Aadhaar, PAN, OTP or PIN numbers.'], ['What we store', 'Reviews and messages you send. AI questions and translation text go to an AI service. Hosting providers keep technical logs.'], ['Removal', 'Ask us through the Contact page to remove your review or message.'], ['Legal', 'BankMadad is independent and not connected to RBI, NPCI, SEBI or any bank. Their names belong to them.']]]
+  privacy: ['Privacy policy', [['Do not enter', 'Account, card, Aadhaar, PAN, OTP or PIN numbers.'], ['What we store', 'Reviews and messages you send. AI questions and translation text go to an AI service. Hosting providers keep technical logs.'], ['Removal', 'Ask us through the Contact page to remove your review or message.']]]],
+  legal: ['Legal and disclaimer', [['Independent service', 'BankMadad is not a bank and is not connected to RBI, NPCI, SEBI or any bank. Their names belong to them.'], ['No advice', 'Information is general. It is not legal, financial or investment advice.'], ['Outside links', 'Official websites may change. Check the address before you sign in.'], ['Accuracy', 'Rules and rates change. Confirm with your bank or the official source.']]],
+  help: ['Helplines', [['Online money fraud', 'Call 1930 at once and report at cybercrime.gov.in.'], ['Bank not solving your complaint', 'After complaining to the bank, if there is no reply in 30 days or you are not satisfied, use cms.rbi.org.in.'], ['Lost card', 'Use your bank app or the number printed on the bank’s official website.']]]
 };
 const main = document.getElementById('home').parentElement;
 const el2 = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
@@ -17,7 +19,8 @@ function formPage(id, title, kind) {
   const field = (t, tag, max) => { const l = el2('label', box, t, 'field'), i = el2(tag, l); i.maxLength = max; return i; };
   const name = field('Your name', 'input', 40);
   let stars = null;
-  if (kind === 'review') { const l = el2('label', box, 'Rating', 'field'); stars = el2('select', l); [5, 4, 3, 2, 1].forEach(n => stars.add(new Option('★'.repeat(n), n))); }
+  if (kind === 'review') { const l = el2('div', box, 'Rating', 'field'); stars = { value: 0 }; const row = el2('span', l, '', 'stars'); [1, 2, 3, 4, 5].forEach(n => { const b = el2('button', row, '★'); b.type = 'button'; b.setAttribute('aria-label', n + ' of 5 stars');
+    b.onclick = e => { e.preventDefault(); stars.value = n; [...row.children].forEach((x, i) => { x.classList.toggle('on', i < n); x.setAttribute('aria-pressed', i + 1 === n); }); }; }); }
   const text = field(kind === 'review' ? 'Your review' : 'Your message (add a phone or email if you want a reply)', 'textarea', 500);
   const send = el2('button', box, 'Send', 'btn'), msg = el2('p', box); msg.setAttribute('role', 'status');
   send.onclick = async () => {
@@ -35,7 +38,7 @@ function formPage(id, title, kind) {
 formPage('reviews', 'Reviews and ratings', 'review'); formPage('contact', 'Contact us', 'contact');
 
 const nav = document.querySelector('[data-page="home"]').parentElement; nav.replaceChildren();
-const LINKS = [['home', 'Home'], ['guide', 'Guide'], ['faq', 'Q&A'], ['reviews', 'Reviews'], ['about', 'About'], ['contact', 'Contact'], ['terms', 'Terms'], ['privacy', 'Privacy']];
+const LINKS = [['home', 'Home'], ['guide', 'Guide'], ['faq', 'Q&A'], ['reviews', 'Reviews'], ['about', 'About'], ['contact', 'Contact'], ['help', 'Helplines'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['legal', 'Legal']];
 const go2 = id => { show(id); [...nav.children].forEach(b => b.setAttribute('aria-current', b.dataset.page === id ? 'page' : 'false')); history.replaceState(null, '', id === 'home' ? '/' : '#' + id); };
 LINKS.forEach(([id, t]) => { const b = el2('button', nav, t); b.dataset.page = id; b.onclick = () => go2(id); });
 const start = location.hash.slice(1); go2(LINKS.some(l => l[0] === start) ? start : 'home');
