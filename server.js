@@ -92,7 +92,7 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, 'application/json', JSON.stringify(await lookup(b, t)));
   }
   if (u.pathname === '/' || u.pathname === '/index.html') return send(res, 200, 'text/html', fs.readFileSync(path.join(__dirname, 'index.html')));
-  send(res, 404, 'text/plain', 'Not found');
+  send(res, 404, 'text/html', fs.readFileSync(path.join(__dirname, '404.html')));
  } catch { if (!res.headersSent) send(res, 500, 'text/plain', 'Server error'); }
 });
 server.headersTimeout = 10000; server.requestTimeout = 15000; server.maxConnections = 200;
