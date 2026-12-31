@@ -32,7 +32,7 @@ async function safeFetch(url, ok = official) {
   const signal = AbortSignal.timeout(10000);
   for (let hop = 0; hop < 5; hop++) {
     if (!ok(new URL(url))) throw new Error('unofficial address');
-    const r = await fetch(url, { signal, redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 BankSaathi' } });
+    const r = await fetch(url, { signal, redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 BankMadad' } });
     if (r.status >= 300 && r.status < 400) { url = new URL(r.headers.get('location'), url).href; continue; }
     if (!r.ok) throw new Error('bad status');
     const parts = []; let size = 0;
@@ -51,7 +51,7 @@ function limited(ip, now = Date.now()) {
   return ++h.n > 30;
 }
 const HEADERS = {
-  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
   'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
   'permissions-policy': 'camera=(), microphone=(self), geolocation=()', 'strict-transport-security': 'max-age=31536000',
   'cache-control': 'no-store'
@@ -75,9 +75,13 @@ const server = http.createServer(async (req, res) => {
   // TRUST_PROXY=1 only behind a host that appends the real client IP
   const ip = (process.env.TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
   if (u.pathname.startsWith('/api/') && limited(ip)) return send(res, 429, 'application/json', '{}');
-  if (['/api/ask', '/api/translate'].includes(u.pathname) || u.pathname.startsWith('/api/admin/')) return await rag.handle(req, res, u.pathname, ip, send, safeFetch);
+  if (['/api/ask', '/api/translate', '/api/reviews'].includes(u.pathname) || u.pathname.startsWith('/api/admin/')) return await rag.handle(req, res, u.pathname, ip, send, safeFetch);
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
   if (u.pathname === '/extra.js') return send(res, 200, 'text/javascript', fs.readFileSync(path.join(__dirname, 'extra.js')));
+  const FILES = { '/pages.js': 'text/javascript', '/style.css': 'text/css', '/logo.svg': 'image/svg+xml' };
+  if (Object.hasOwn(FILES, u.pathname)) return send(res, 200, FILES[u.pathname], fs.readFileSync(path.join(__dirname, u.pathname.slice(1))));
+  if (u.pathname === '/robots.txt') return send(res, 200, 'text/plain', 'User-agent: *\nAllow: /\nSitemap: https://bankmadad.vercel.app/sitemap.xml');
+  if (u.pathname === '/sitemap.xml') return send(res, 200, 'application/xml', '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bankmadad.vercel.app/</loc></url></urlset>');
   if (u.pathname === '/admin') return send(res, 200, 'text/html', fs.readFileSync(path.join(__dirname, 'admin.html')));
   if (u.pathname === '/api/news') return send(res, 200, 'application/json', JSON.stringify(await require('./news').news(safeFetch, rag.allowed)));
   if (u.pathname === '/api/feedback') { console.log('feedback', u.searchParams.get('v') === 'Yes' ? 'yes' : 'no'); return send(res, 204, 'text/plain', ''); }

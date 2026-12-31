@@ -26,6 +26,7 @@ async function init() {
     CREATE TABLE IF NOT EXISTS chunks(source_id int REFERENCES sources ON DELETE CASCADE, body text NOT NULL);
     CREATE INDEX IF NOT EXISTS chunks_fts ON chunks USING gin(to_tsvector('english', body));
     CREATE TABLE IF NOT EXISTS users(id serial PRIMARY KEY, email text UNIQUE NOT NULL, pw text NOT NULL);
+    CREATE TABLE IF NOT EXISTS reviews(id serial PRIMARY KEY, kind text NOT NULL, name text NOT NULL, stars int NOT NULL, body text NOT NULL, status text NOT NULL DEFAULT 'pending', at timestamptz DEFAULT now());
     CREATE TABLE IF NOT EXISTS audit(at timestamptz DEFAULT now(), action text, detail text)`);
 }
 async function llm(system, content) {
@@ -103,6 +104,19 @@ async function handle(req, res, path, ip, send, safeFetch) {
       return out(200, await ask(q, [0, 1, 2].includes(b.lang) ? b.lang : 0));
     }
     if (path === '/api/translate') return out(...await require('./more').api(path, b, req, ip, db, llm));
+    if (path === '/api/reviews') {
+      if (!db) return out(503, { error: 'Reviews and messages open soon.' });
+      if (req.method !== 'POST') {
+        const s = (await db.query("SELECT count(*)::int count, round(avg(stars),1) average FROM reviews WHERE kind='review' AND status='approved'")).rows[0];
+        return out(200, { ...s, reviews: (await db.query("SELECT name,stars,body FROM reviews WHERE kind='review' AND status='approved' ORDER BY id DESC LIMIT 30")).rows });
+      }
+      const kind = b.kind === 'review' ? 'review' : 'contact', name = String(b.name || '').trim(), text = String(b.text || '').trim(), stars = kind === 'review' ? Number(b.stars) : 0;
+      if (!name || name.length > 40 || text.length < 5 || text.length > 500 || (kind === 'review' && ![1, 2, 3, 4, 5].includes(stars))) return out(400, { error: 'Add your name and a message of 5 to 500 characters.' });
+      if (kind === 'review' && sensitive(text)) return out(400, { error: 'Remove personal numbers, OTP or PIN.' });
+      if ((await db.query("SELECT count(*)::int n FROM reviews WHERE status='pending'")).rows[0].n >= 500) return out(429, { error: 'Please try later.' });
+      await db.query('INSERT INTO reviews(kind,name,stars,body) VALUES($1,$2,$3,$4)', [kind, name, stars, text]);
+      return out(200, { ok: true });
+    }
     if (!db || (process.env.ADMIN_PASSWORD || '').length < 12) return out(503, { error: 'Admin needs DATABASE_URL and ADMIN_PASSWORD (12+ characters)' });
     if (path === '/api/admin/login' && req.method === 'POST') {
       let f = fails.get(ip); if (!f || Date.now() - f.at > 9e5) fails.set(ip, f = { n: 0, at: Date.now() });
@@ -113,6 +127,8 @@ async function handle(req, res, path, ip, send, safeFetch) {
     if (!valid((req.headers.authorization || '').slice(7))) return out(401, { error: 'Sign in again' });
     if (path === '/api/admin/sources' && req.method === 'GET')
       return out(200, (await db.query('SELECT id,url,status,checked_at,left(body,3000) preview FROM sources ORDER BY id DESC')).rows);
+    if (path === '/api/admin/reviews' && req.method === 'GET') return out(200, (await db.query('SELECT * FROM reviews ORDER BY id DESC LIMIT 200')).rows);
+    if (path === '/api/admin/moderate' && req.method === 'POST') { await db.query('UPDATE reviews SET status=$2 WHERE id=$1', [Number(b.id), b.ok === true ? 'approved' : 'rejected']); return out(200, { ok: true }); }
     if (req.method === 'POST') {
       if (path === '/api/admin/add') await save(String(b.url), safeFetch);
       else if (path === '/api/admin/review') await approve(Number(b.id), b.ok === true);

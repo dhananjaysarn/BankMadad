@@ -1,4 +1,4 @@
-# BankSaathi — Final Front-end Prototype
+# BankMadad — Final Front-end Prototype
 
 **Tagline:** Banking, explained clearly.
 

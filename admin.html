@@ -1,12 +1,13 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BankSaathi Admin</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BankMadad Admin</title>
 <style>body{font:16px system-ui;max-width:720px;margin:auto;padding:16px;color-scheme:light dark}input,button{font:inherit;padding:9px;margin:4px 0}input{width:100%;box-sizing:border-box}article{border:1px solid #888;border-radius:8px;padding:12px;margin:10px 0;overflow-wrap:anywhere}</style>
 <h1>Source approval</h1><label>Password<input id="pw" type="password"></label><button id="in">Sign in</button>
-<label>Official page URL (add again to refresh)<input id="url" type="url"></label><button id="add">Fetch</button><p id="msg" role="status"></p><div id="list"></div>
+<label>Official page URL (add again to refresh)<input id="url" type="url"></label><button id="add">Fetch</button><p id="msg" role="status"></p><div id="list"></div><h2>Reviews and messages</h2><button id="rv">Load</button><div id="rlist"></div>
 <script>
 let t='';const $=i=>document.getElementById(i),el=(n,x)=>{const e=document.createElement(n);e.textContent=x;return e};
 async function api(p,b){const r=await fetch('/api/admin/'+p,{method:b?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:b&&JSON.stringify(b)});const d=await r.json();if(!r.ok){$('msg').textContent=d.error;throw d}return d}
 async function load(){$('list').replaceChildren(...(await api('sources')).map(s=>{const a=el('article','');const d=el('details','');d.append(el('summary','Read before approving'),el('p',s.preview));a.append(el('b',s.url),el('p',s.status+' · checked '+new Date(s.checked_at).toLocaleDateString()),d);
 for(const ok of[true,false]){const b=el('button',ok?'Approve':'Reject');b.onclick=async()=>{await api('review',{id:s.id,ok});load()};a.append(b)}return a}))}
+$('rv').onclick=async function load2(){$('rlist').replaceChildren(...(await api('reviews')).map(v=>{const a=el('article','');a.append(el('b',v.kind+' · '+v.name+' · '+v.stars+'★ · '+v.status),el('p',v.body));if(v.kind==='review')for(const ok of[true,false]){const b=el('button',ok?'Approve':'Reject');b.onclick=async()=>{await api('moderate',{id:v.id,ok});$('rv').click()};a.append(b)}return a}))};
 $('in').onclick=async()=>{t=(await api('login',{password:$('pw').value})).token;$('pw').value='';$('msg').textContent='Signed in';load()};
 $('add').onclick=async()=>{$('msg').textContent='Fetching…';await api('add',{url:$('url').value});$('msg').textContent='Saved';load()};
 </script></html>

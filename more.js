@@ -1,7 +1,7 @@
 const crypto = require('crypto'), fs = require('fs');
 const cache = new Map();
 // only text that ships with this app may be translated, so the API cannot be used as a free translator
-const shipped = () => ['index.html', 'extra.js', 'server.js'].map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n').replace(/&amp;/g, '&');
+const shipped = () => ['index.html', 'extra.js', 'pages.js', 'server.js'].map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n').replace(/&amp;/g, '&');
 async function api(path, b, req, ip, db, llm) {
   if (path === '/api/translate') {
     if (![1, 2].includes(b.lang) || !Array.isArray(b.texts) || !process.env.ANTHROPIC_API_KEY) return [200, { texts: null }];
