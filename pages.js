@@ -96,10 +96,39 @@ b1.onchange = b2.onchange = banks; banks();
 const goHelper = go;
 go = k => { goHelper(k); const box = document.querySelector('#hOut .answer'); if (box) source(box, k === 'open' ? KYC_SRC : k === 'block' ? OMB_SRC : null); };
 
-const ALL = [['home', 'Home'], ['kyc', 'KYC Guide'], ['calculator', 'Calculators'], ['banks', 'Compare Banks'], ['complaint', 'Complaint Help'], ['search', 'Search'], ['contact', 'Contact'], ['services', 'Services'], ['guide', 'Guide'], ['faq', 'Q&A'], ['reviews', 'Reviews'], ['about', 'About'], ['help', 'Helplines'], ['grievance', 'Grievance'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['legal', 'Disclaimer'], ['cookies', 'Cookies'], ['copyright', 'Copyright'], ['accessibility', 'Accessibility'], ['deletion', 'Data deletion']];
+// bank directory and product pages
+const dir = page('directory', 'Bank directory'), grid = el2('div', dir);
+Object.entries(BANK).forEach(([n, host]) => { const c = el2('div', grid, '', 'card2'); el2('h3', c, n); const a = el2('a', c, host); a.href = 'https://' + host; a.target = '_blank'; a.rel = 'noopener'; });
+el2('p', dir, 'Type the address yourself or use these links. Never share OTP or PIN.');
+const ext = (parent, text, url) => { const a = el2('a', el2('p', parent), text); a.href = url; a.target = '_blank'; a.rel = 'noopener'; };
+infoPage('savings', 'Savings accounts', ['RBI instructions on Basic Savings Bank Deposit (BSBD) accounts', 'https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13173'], [
+  ['Who can open one', 'Eligibility depends on the bank and account type. KYC is required.'],
+  ['Zero balance option (BSBD)', 'No minimum balance and no first deposit needed. Cash deposit is free, with at least four free withdrawals a month, including ATM.'],
+  ['One BSBD account only', 'You declare that you do not hold a BSBD account in another bank.'],
+  ['Fees', 'Other savings accounts may need a minimum balance and may have charges. Read the bank’s schedule of charges.'],
+  ['Documents', 'See the KYC Guide page.']]);
+infoPage('deposits', 'FD and RD', ['RBI FAQs on interest rates on deposits', 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=171'], [
+  ['Fixed deposit (FD)', 'One amount kept for a chosen period.'], ['Recurring deposit (RD)', 'A fixed amount paid every month for a chosen period.'],
+  ['Interest and tenure', 'These differ by bank and change. Check the bank’s current rate card.'],
+  ['Premature withdrawal', 'Banks can charge a penalty, as set in their own approved policy. Ask before you deposit.'],
+  ['Estimate', 'Use the Calculators page.']]);
+const mf = infoPage('sip', 'SIP and mutual funds', null, [
+  ['Mutual fund', 'Money from many investors is invested together.'], ['SIP', 'A way to invest a fixed amount regularly in a mutual fund.'],
+  ['Risk', 'Returns are not guaranteed and you can lose money.'], ['Before investing', 'Complete KYC, read the scheme documents, and check risk level, fees and exit load.']]);
+ext(mf, 'SEBI investor website', 'https://investor.sebi.gov.in'); ext(mf, 'AMFI website', 'https://www.amfiindia.com');
+
+// search box at the top of the home page
+const sb = document.createElement('div'); sb.id = 'qsearch'; sb.className = 'card2';
+el2('h2', sb, 'India’s banking assistance and financial literacy platform');
+const sl = el2('label', sb, 'Search banking questions', 'field'), sq = el2('input', sl), sbtn = el2('button', sb, 'Search', 'btn');
+const ask = () => { const v = sq.value.trim(); if (!v) return; document.getElementById('hQ').value = v; openGroup('Get help'); find(); document.getElementById('hOut').scrollIntoView(); };
+sbtn.onclick = ask; sq.onkeydown = e => { if (e.key === 'Enter') ask(); };
+document.getElementById('home').prepend(sb); GROUPS['Get help'].push('qsearch');
+
+const ALL = [['home', 'Home'], ['directory', 'Bank Directory'], ['savings', 'Savings'], ['deposits', 'FD & RD'], ['sip', 'SIP & MF'], ['kyc', 'KYC Guide'], ['calculator', 'Calculators'], ['banks', 'Compare Banks'], ['complaint', 'Complaint Help'], ['search', 'Search'], ['contact', 'Contact'], ['services', 'Services'], ['guide', 'Guide'], ['faq', 'Q&A'], ['reviews', 'Reviews'], ['about', 'About'], ['help', 'Helplines'], ['grievance', 'Grievance'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['legal', 'Disclaimer'], ['cookies', 'Cookies'], ['copyright', 'Copyright'], ['accessibility', 'Accessibility'], ['deletion', 'Data deletion']];
 const nav = document.querySelector('[data-page="home"]').parentElement; nav.replaceChildren();
 const go2 = id => { show(id); [...nav.children].forEach(b => b.setAttribute('aria-current', b.dataset.page === id ? 'page' : 'false')); history.replaceState(null, '', id === 'home' ? '/' : '#' + id); };
-ALL.slice(0, 7).forEach(([id, t]) => { const b = el2('button', nav, t); b.dataset.page = id; b.onclick = () => go2(id); });
+ALL.slice(0, 11).forEach(([id, t]) => { const b = el2('button', nav, t); b.dataset.page = id; b.onclick = () => go2(id); });
 const nb = el2('button', nav, 'News'); nb.onclick = () => { go2('home'); openGroup('News'); };
 
 // search and sitemap in one page
