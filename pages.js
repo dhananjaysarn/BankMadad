@@ -11,7 +11,7 @@ const P = {
   about: ['About us', [['Our aim', 'Banking help in simple words, so anyone can find the next step.'], ['How we work', 'We point to official sources. Please confirm rates and rules with your bank.']]],
   terms: ['Terms and conditions', [['Draft', 'This text has not yet been reviewed by a lawyer.'], ['Use', 'Information is general and not financial or legal advice.'], ['Your care', 'Check details on official websites before you act. Do not misuse the site.'], ['Reviews', 'Reviews are checked before they appear. Abusive or private content is not published.']]],
   privacy: ['Privacy policy', [['Do not enter', 'Account, card, Aadhaar, PAN, OTP or PIN numbers.'], ['What we store', 'Reviews and messages you send. AI questions and translation text go to an AI service. Hosting providers keep technical logs.'], ['Removal', 'Ask us through the Contact page to remove your review or message.']]],
-  legal: ['Legal and disclaimer', [['Independent service', 'BankMadad is not a bank and is not connected to RBI, NPCI, SEBI or any bank. Their names belong to them.'], ['No advice', 'Information is general. It is not legal, financial or investment advice.'], ['Outside links', 'Official websites may change. Check the address before you sign in.'], ['Accuracy', 'Rules and rates change. Confirm with your bank or the official source.']]],
+  legal: ['Legal and disclaimer', [['Independent service', 'BankMadad is not a bank and is not connected to RBI, NPCI, SEBI or any bank. Their names belong to them.'], ['Not an advisor', 'BankMadad is not a financial advisor.'], ['No advice', 'Information is general. It is not legal, financial or investment advice.'], ['Outside links', 'Official websites may change. Check the address before you sign in.'], ['Accuracy', 'Rules and rates change. Confirm with your bank or the official source.']]],
   help: ['Helplines', [['Online money fraud', 'Call 1930 at once and report at cybercrime.gov.in.'], ['Bank not solving your complaint', 'After complaining to the bank, if there is no reply in 30 days or you are not satisfied, use cms.rbi.org.in.'], ['Lost card', 'Use your bank app or the number printed on the bank’s official website.']]]
 };
 const main = document.getElementById('home').parentElement;
@@ -60,10 +60,47 @@ function calc() {
 }
 cbox.addEventListener('input', calc); cbox.addEventListener('change', calc); calc();
 
-const ALL = [['home', 'Home'], ['services', 'Services'], ['calculator', 'Calculator'], ['guide', 'Guide'], ['faq', 'Q&A'], ['reviews', 'Reviews'], ['contact', 'Contact'], ['search', 'Search'], ['about', 'About'], ['help', 'Helplines'], ['grievance', 'Grievance'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['legal', 'Disclaimer'], ['cookies', 'Cookies'], ['copyright', 'Copyright'], ['accessibility', 'Accessibility'], ['deletion', 'Data deletion']];
+// pages with a source and the date it was checked
+const KYC_SRC = ['RBI FAQs on KYC (dated 9 June 2025; newer bank directions may apply)', 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=173'];
+const OMB_SRC = ['RBI Integrated Ombudsman Scheme 2026 FAQs', 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=153'];
+const source = (parent, src) => { const p = el2('p', parent, 'Source: ', 'small muted'); if (!src) { p.textContent = 'Not yet date-checked. Confirm on the official website.'; return; } const a = el2('a', p, src[0]); a.href = src[1]; a.target = '_blank'; a.rel = 'noopener'; p.append(' · Checked: 1 January 2027'); };
+const infoPage = (id, title, src, items) => { const s = page(id, title); items.forEach(([h, t]) => { const d = el2('div', s, '', 'card2'); el2('h3', d, h); el2('p', d, t); }); source(s, src); return s; };
+infoPage('kyc', 'KYC guide', KYC_SRC, [
+  ['Identity and address (any one)', 'Passport, driving licence, proof of possession of Aadhaar number, Voter ID, NREGA job card, or National Population Register letter.'],
+  ['Also needed', 'PAN or Form 60. The bank may ask for other papers.'],
+  ['Is Aadhaar compulsory?', 'Not for KYC in general. It is needed if you want certain government benefits or subsidies in the account.'],
+  ['Ways to do it', 'Visit a branch, or use the bank’s official digital or video KYC.'],
+  ['Check your KYC status', '1. Open your bank’s official app or net banking, or visit the branch. 2. Look for a KYC update request. 3. Submit only through the bank. Never use a link from SMS or chat. BankMadad cannot see your status.']]);
+infoPage('complaint', 'Complaint help', OMB_SRC, [
+  ['1. Complain to the bank first', 'Write to the bank and keep the complaint number and proof.'],
+  ['2. Wait for the reply', 'You can go to the RBI Ombudsman if there is no reply in 30 days (or longer, where RBI, NPCI or card network rules give more time), or if you are not satisfied.'],
+  ['3. Do not delay', 'File within 90 days after that time ends or after the bank’s last reply, whichever is later.'],
+  ['4. File free of cost', 'Online at cms.rbi.org.in, by email to crpc@rbi.org.in, or by post to Centralised Receipt and Processing Centre, RBI, Central Vista, Sector 17, Chandigarh 160017.']]);
+
+// compare banks: we never guess charges; the person reads them on the official site
+const BANK = { 'State Bank of India': 'sbi.bank.in', 'HDFC Bank': 'www.hdfc.bank.in', 'ICICI Bank': 'www.icici.bank.in', 'Axis Bank': 'www.axis.bank.in', 'Kotak Mahindra Bank': 'www.kotak.bank.in', 'Punjab National Bank': 'pnb.bank.in', 'Bank of Baroda': 'bankofbaroda.bank.in', 'Canara Bank': 'canarabank.bank.in', 'Bank of India': 'bankofindia.bank.in' };
+const bs = page('banks', 'Compare banks'), bbox = el2('div', bs, '', 'card2');
+el2('p', bbox, 'Account features and charges change often and differ by account type. Open each official website, find the schedule of charges and note them below.');
+const pick2 = t => { const l = el2('label', bbox, t, 'field'), x = el2('select', l); Object.keys(BANK).forEach(n => x.add(new Option(n))); return x; };
+const b1 = pick2('First bank'), b2 = pick2('Second bank'); b2.selectedIndex = 1; const out = el2('div', bs);
+function banks() {
+  out.replaceChildren();
+  [b1.value, b2.value].forEach(n => { const c = el2('div', out, '', 'card2'); el2('h3', c, n);
+    const a = el2('a', c, 'Official website and applications'); a.href = 'https://' + BANK[n]; a.target = '_blank'; a.rel = 'noopener';
+    ['Minimum balance', 'Debit card yearly fee', 'SMS and other charges', 'Free ATM withdrawals'].forEach(f => { const l = el2('label', c, f, 'field'); el2('input', l).maxLength = 60; });
+    el2('h3', c, 'General account checklist'); const ul = el2('ul', c); ['Identity and address document', 'PAN or Form 60', 'Photograph', 'Nominee details', 'Ask this bank for any extra papers'].forEach(x => el2('li', ul, x)); });
+}
+b1.onchange = b2.onchange = banks; banks();
+
+// show where each helper answer comes from
+const goHelper = go;
+go = k => { goHelper(k); const box = document.querySelector('#hOut .answer'); if (box) source(box, k === 'open' ? KYC_SRC : k === 'block' ? OMB_SRC : null); };
+
+const ALL = [['home', 'Home'], ['kyc', 'KYC Guide'], ['calculator', 'Calculators'], ['banks', 'Compare Banks'], ['complaint', 'Complaint Help'], ['search', 'Search'], ['contact', 'Contact'], ['services', 'Services'], ['guide', 'Guide'], ['faq', 'Q&A'], ['reviews', 'Reviews'], ['about', 'About'], ['help', 'Helplines'], ['grievance', 'Grievance'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['legal', 'Disclaimer'], ['cookies', 'Cookies'], ['copyright', 'Copyright'], ['accessibility', 'Accessibility'], ['deletion', 'Data deletion']];
 const nav = document.querySelector('[data-page="home"]').parentElement; nav.replaceChildren();
 const go2 = id => { show(id); [...nav.children].forEach(b => b.setAttribute('aria-current', b.dataset.page === id ? 'page' : 'false')); history.replaceState(null, '', id === 'home' ? '/' : '#' + id); };
-ALL.slice(0, 8).forEach(([id, t]) => { const b = el2('button', nav, t); b.dataset.page = id; b.onclick = () => go2(id); });
+ALL.slice(0, 7).forEach(([id, t]) => { const b = el2('button', nav, t); b.dataset.page = id; b.onclick = () => go2(id); });
+const nb = el2('button', nav, 'News'); nb.onclick = () => { go2('home'); openGroup('News'); };
 
 // search and sitemap in one page
 const ss = page('search', 'Search and sitemap'), ql = el2('label', ss, 'Search this website', 'field'), q = el2('input', ql), found = el2('div', ss, '', 'links');
