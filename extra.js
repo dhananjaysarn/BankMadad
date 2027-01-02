@@ -17,7 +17,7 @@ ds.onchange = docs; docs();
 const I = ['Account frozen or on hold', 'Money deducted but payment failed', 'Unauthorised transaction', 'Charge deducted without reason'];
 const ip = panel('Write my complaint', 'letter'), is = select(ip, 'Problem', I), lb = add('button', ip, 'Create draft'); lb.className = 'btn'; const ta = add('textarea', ip); ta.className = 'field'; ta.style.width = '100%'; ta.setAttribute('aria-label', 'Complaint draft');
 lb.onclick = () => { ta.value = `To: The Branch Manager\nSubject: ${is.value}\n\nI am reporting this problem with my account: ${is.value}.\nDate of the problem: ____\nAmount: ____\nPlease give me a complaint number, the reason in writing and the date by which it will be solved.\n\nName: ____\nDate: ____`; };
-add('p', ip, 'Do not write OTP, PIN or full card numbers. If there is no reply in 30 days, check cms.rbi.org.in.');
+add('p', ip, 'Do not write OTP, PIN or full card numbers. If there is no reply in 30 days, use cms.rbi.org.in within the next 90 days.');
 
 const post = async (u, b) => (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })).json();
 

@@ -48,7 +48,7 @@ function limited(ip, now = Date.now()) {
   if (hits.size > 5000) hits.clear();
   let h = hits.get(ip);
   if (!h || now - h.start > 60000) hits.set(ip, h = { start: now, n: 0 });
-  return ++h.n > 30;
+  return ++h.n > 120;
 }
 const HEADERS = {
   'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",

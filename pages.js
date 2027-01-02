@@ -12,7 +12,7 @@ const P = {
   terms: ['Terms and conditions', [['Draft', 'This text has not yet been reviewed by a lawyer.'], ['Use', 'Information is general and not financial or legal advice.'], ['Your care', 'Check details on official websites before you act. Do not misuse the site.'], ['Reviews', 'Reviews are checked before they appear. Abusive or private content is not published.']]],
   privacy: ['Privacy policy', [['Do not enter', 'Account, card, Aadhaar, PAN, OTP or PIN numbers.'], ['What we store', 'Reviews and messages you send. AI questions and translation text go to an AI service. Hosting providers keep technical logs.'], ['Removal', 'Ask us through the Contact page to remove your review or message.']]],
   legal: ['Legal and disclaimer', [['Independent service', 'BankMadad is not a bank and is not connected to RBI, NPCI, SEBI or any bank. Their names belong to them.'], ['Not an advisor', 'BankMadad is not a financial advisor.'], ['No advice', 'Information is general. It is not legal, financial or investment advice.'], ['Outside links', 'Official websites may change. Check the address before you sign in.'], ['Accuracy', 'Rules and rates change. Confirm with your bank or the official source.']]],
-  help: ['Helplines', [['Online money fraud', 'Call 1930 at once and report at cybercrime.gov.in.'], ['Bank not solving your complaint', 'After complaining to the bank, if there is no reply in 30 days or you are not satisfied, use cms.rbi.org.in.'], ['Lost card', 'Use your bank app or the number printed on the bank’s official website.']]]
+  help: ['Helplines', [['Online money fraud', 'Call 1930 at once and report at cybercrime.gov.in.'], ['Bank not solving your complaint', 'After complaining to the bank, if there is no reply in 30 days or you are not satisfied, use cms.rbi.org.in. Do it within 90 days after that.'], ['Lost card', 'Use your bank app or the number printed on the bank’s official website.']]]
 };
 const main = document.getElementById('home').parentElement;
 const el2 = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
@@ -125,10 +125,24 @@ const ask = () => { const v = sq.value.trim(); if (!v) return; document.getEleme
 sbtn.onclick = ask; sq.onkeydown = e => { if (e.key === 'Enter') ask(); };
 document.getElementById('home').prepend(sb); GROUPS['Get help'].push('qsearch');
 
-const ALL = [['home', 'Home'], ['directory', 'Bank Directory'], ['savings', 'Savings'], ['deposits', 'FD & RD'], ['sip', 'SIP & MF'], ['kyc', 'KYC Guide'], ['calculator', 'Calculators'], ['banks', 'Compare Banks'], ['complaint', 'Complaint Help'], ['search', 'Search'], ['contact', 'Contact'], ['services', 'Services'], ['guide', 'Guide'], ['faq', 'Q&A'], ['reviews', 'Reviews'], ['about', 'About'], ['help', 'Helplines'], ['grievance', 'Grievance'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['legal', 'Disclaimer'], ['cookies', 'Cookies'], ['copyright', 'Copyright'], ['accessibility', 'Accessibility'], ['deletion', 'Data deletion']];
+// urgent and common problems
+const DEAD_SRC = ['RBI Directions on claims for deceased customers, 2025', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901'];
+const ug = page('urgent', 'Urgent help');
+const CASES = [
+  ['wrong', 'I sent money to the wrong person', '1. Call your bank and raise a complaint in the same payment app at once. 2. Keep the transaction ID and screenshot. 3. Ask the bank to contact the receiver’s bank. Money may not come back without the receiver’s consent.', null, /wrong (person|account|upi|number)|गलत.*(भेज|ट्रांसफर)|चुकीच्या/i],
+  ['phone', 'My phone or SIM is lost', '1. Ask your mobile company to block the SIM. 2. Ask your bank to block UPI and mobile banking. 3. Report the phone at sancharsaathi.gov.in. 4. If money is gone, call 1930.', null, /(lost|stolen).*(phone|mobile|sim)|(phone|mobile|sim).*(lost|stolen)|फोन.*(खो|चोरी|हरव)|मोबाईल.*(हरव|चोरी)/i],
+  ['card', 'My debit or credit card is lost', '1. Block it in the bank app or on the helpline printed on the bank’s official website. 2. Keep the complaint number. 3. Check your statement and report any payment you did not make.', null, /(lost|stolen).*card|card.*(lost|stolen)|कार्ड.*(खो|हरव)/i],
+  ['death', 'An account holder in my family has died', 'With a nominee: give the bank its claim form, the death certificate and the nominee’s ID and address proof. The bank should settle within 15 days of getting all documents. Without a nominee there is a simpler process up to a limit set by the bank (at least ₹15 lakh).', DEAD_SRC, /died|death|deceased|nominee|मृत्यू|मृत्यु|निधन|नॉमिनी/i],
+  ['old', 'I want to find an old or forgotten deposit', 'Search on udgam.rbi.org.in (not all banks are listed). Then claim from the bank with your KYC. If your bank is not listed, ask it directly.', null, /unclaimed|old account|forgot.*account|udgam|dormant|जुने खाते|पुराना खाता/i],
+  ['safe', 'Is my deposit insured?', 'DICGC insures deposits in member banks up to a set limit per depositor per bank. Check the current limit and your bank on dicgc.org.in.', null, /insur|dicgc|bank (fail|close)|विमा|बीमा/i]];
+CASES.forEach(([id, h, t, src]) => { const d = el2('details', ug, '', 'card2'); d.id = 'case-' + id; el2('summary', d, h); el2('p', d, t); source(d, src); });
+const findBase = find;
+find = () => { const v = document.getElementById('hQ').value, m = CASES.find(c => c[4].test(v)); if (!m) return findBase(); go2('urgent'); const d = document.getElementById('case-' + m[0]); d.open = true; d.scrollIntoView(); };
+
+const ALL = [['home', 'Home'], ['urgent', 'Urgent Help'], ['directory', 'Bank Directory'], ['savings', 'Savings'], ['deposits', 'FD & RD'], ['sip', 'SIP & MF'], ['kyc', 'KYC Guide'], ['calculator', 'Calculators'], ['banks', 'Compare Banks'], ['complaint', 'Complaint Help'], ['search', 'Search'], ['contact', 'Contact'], ['services', 'Services'], ['guide', 'Guide'], ['faq', 'Q&A'], ['reviews', 'Reviews'], ['about', 'About'], ['help', 'Helplines'], ['grievance', 'Grievance'], ['terms', 'Terms'], ['privacy', 'Privacy'], ['legal', 'Disclaimer'], ['cookies', 'Cookies'], ['copyright', 'Copyright'], ['accessibility', 'Accessibility'], ['deletion', 'Data deletion']];
 const nav = document.querySelector('[data-page="home"]').parentElement; nav.replaceChildren();
 const go2 = id => { show(id); [...nav.children].forEach(b => b.setAttribute('aria-current', b.dataset.page === id ? 'page' : 'false')); history.replaceState(null, '', id === 'home' ? '/' : '#' + id); };
-ALL.slice(0, 11).forEach(([id, t]) => { const b = el2('button', nav, t); b.dataset.page = id; b.onclick = () => go2(id); });
+ALL.slice(0, 12).forEach(([id, t]) => { const b = el2('button', nav, t); b.dataset.page = id; b.onclick = () => go2(id); });
 const nb = el2('button', nav, 'News'); nb.onclick = () => { go2('home'); openGroup('News'); };
 
 // search and sitemap in one page
